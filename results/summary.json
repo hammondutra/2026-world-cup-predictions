@@ -1,0 +1,27 @@
+{
+  "simulations": 100000,
+  "seed": 2026,
+  "max_rating_difference": 0.00169,
+  "goals_model": {
+    "a": 0.18766,
+    "b": 0.7911,
+    "rho": -0.05092
+  },
+  "log_loss_gain_june_to_revised_with_95pct_interval": {
+    "internationals_2018_to_march_2026": [
+      0.0135,
+      0.0098,
+      0.017
+    ],
+    "world_cups_2010_2022": [
+      -0.0016,
+      -0.0175,
+      0.0125
+    ],
+    "world_cup_2026": [
+      -0.0085,
+      -0.055,
+      0.0349
+    ]
+  }
+}

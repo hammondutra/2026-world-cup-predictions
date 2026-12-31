@@ -1,0 +1,6 @@
+Model,Spain,Argentina,France,Brazil,Mexico,United States,Canada
+June 2026 model,0.2029,0.1931,0.1359,0.0696,0.0089,0.0008,0.0052
++ fitted goals model,0.1981,0.1898,0.1332,0.0684,0.0093,0.0008,0.0061
++ head-to-head tiebreaks,0.1979,0.1888,0.1335,0.0690,0.0094,0.0008,0.0060
++ FIFA Annex C bracket,0.2005,0.1897,0.1311,0.0689,0.0098,0.0008,0.0061
++ host advantage (revised model),0.1999,0.1903,0.1299,0.0696,0.0141,0.0068,0.0090
