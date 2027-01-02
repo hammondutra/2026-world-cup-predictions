@@ -1,42 +1,48 @@
-# Reproducibility and provenance audit — 2026 World Cup prediction project
+# Issue log
 
-Audit date: 2026-09-28. This project is a **historical forecast reconstruction**. The tournament is over; the archive is not a current forecast. All displayed model percentages are conditional on an imperfect historical model and are **not** validated probabilities of real-world outcomes.
+What was found in the June 2026 model and what was done about it. The first audit was on 28 September 2026 and the revision on 31 December 2026.
 
-## Source inventory and decisions
+## Fixed
 
-| Input artifact | What it represents | Audit decision |
+| Issue in the June model | Effect | Fix |
 |---|---|---|
-| `team_ratings.ipynb` / Library `team_ratings(4).ipynb` | Elo fitted using public international match dataset | Keep original in `legacy/`; frozen ratings CSV is the executable input. The exact historical training-data snapshot was not archived. |
-| `bracket_simulation.ipynb` / Library `bracket_simulation(3).ipynb` | 1,000-run illustrative **generic-seeded bracket** | Preserve separately as historical prototype, not a published-format bracket. |
-| `champion_probabilities.csv` | Results from 1,000-run generic-seeded notebook | Preserve in `legacy/` only, do not conflate with official-slot outputs. |
-| `world_cup_visual_bracket_simulator.py` | Later 600-run slot-constrained simulation | Reconstructed as portable `world_cup_simulation.py`; its exported CSVs can be reproduced exactly. |
-| `wc26_visual_outputs*.zip` | Duplicated 600-run graphics/CSVs/script | Checked against extracted source; retain a single set of eight original PNGs and newly reproduced CSVs. |
-| `argentina_world_cup_2026_math_deck*.html` | Presentation iterations that mix different model numbers | Reference only; **not** authoritative data. Some versions report 21.5%/19.3%, others 21.7%/21.2%. They also repeatedly describe a 1,000-run simulation while illustrating 600-run outputs. |
-| `wc26_story_figures.zip` | Presentation narrative assets | Do not treat images as independent numerical evidence. |
+| Expected score used as a win probability in `match_probs()` | Favourites with a 400–600 point gap given 75% instead of the observed 88% | Goals model fitted by maximum likelihood (`wc2026/match_model.py`) |
+| Winning margin drawn from one fixed distribution, whatever the rating gap | Goal difference, a tiebreaker, was unrelated to strength | Same goals model |
+| Nelder–Mead stopped at its limit of 50 iterations | K-factors reported as optimal were not | Run to convergence from four starts (`results/k_factors.csv`). The effect on accuracy is negligible, so the published ratings were kept |
+| No holdout for the K-factors | Accuracy was measured on the data used for fitting | Fit on 2000–2017, test on 2018–2026, plus the last five World Cups (`results/accuracy.csv`) |
+| 600 simulations | Argentina and Spain in the wrong order for the model's own assumptions | 100,000 simulations, with standard errors |
+| Goal difference ranked before head-to-head | Not the 2026 rule | `rank_group()` in `wc2026/tournament.py` |
+| Third-placed teams assigned by backtracking | Matched FIFA's table in 17 of 495 cases | Annex C table, checked against the real round of 32 |
+| No home advantage for the hosts | Title odds of Mexico, Canada and the United States too low | 100 points in matches played in their own country, as in the ratings |
+| Training data revision not recorded | It was unclear whether later results had leaked in | Revision identified and archived. The last match used was on 31 March 2026 ([how](data/README.md)) |
 
-## Reproduced historical baseline
+## Still open
 
-The archived visual output corresponds to **600 simulated tournaments with seed 2026**, using a separate fixed seed **14** for the illustrative single bracket. It yields Argentina **21.50%** and Spain **19.33%** title frequency. The separately archived generic-seeded **1,000-run** notebook output yields Spain **21.7%** and Argentina **21.2%**. These numbers are not interchangeable. The 600-run results and their complete accompanying stage/standings/knockout CSVs were regenerated and compared to the archived output, column by column. This establishes code-to-artifact reproducibility only, not forecast calibration or accuracy.
+See the limitations in the [README](README.md#limitations).
 
-## Methodology and validity issues
+## Two sets of June numbers
 
-1. **Training-data provenance:** `team_ratings.ipynb` downloads a moving `results.csv` from `martj42/international_results/master` without storing the exact revision, raw snapshot, or match cutoff. Thus its pre-tournament training set and the optimized 27.09 / 30.77 / 27.41 / 37.61 K-factors cannot currently be independently reproduced from archived raw data. The frozen 48-team Elo file is the starting point for this package.
-2. **Potential temporal leakage:** the training notebook contains no enforced pre-kickoff cutoff. Do not re-download its `master` branch in 2026 and call the resulting ratings pre-tournament.
-3. **Optimizer evaluation:** K-factors are fit to in-sample rolling historical prediction errors; the code does not show a separately reserved, prospective holdout validation period. Its so-called Brier score is squared error on Elo *expected match score* (a 0/0.5/1 target), not a fully calibrated three-class win/draw/loss Brier score.
-4. **Group match generation:** `match_probs()` heuristically assigns draws according to Elo gap. Score margins are sampled from fixed heuristic distributions, not estimated from observed goals. Home advantage at tournament venues is not modeled in bracket simulations.
-5. **Tournament fidelity:** 12 groups of four and 24 top-two plus eight best-third qualifiers are represented. However the group and third-place tiebreakers use Elo after points, goal difference and goals scored rather than all FIFA criteria. Third-place slot assignment obeys eligible-group constraints but uses deterministic backtracking, **not FIFA Annex C's official 495-case table**. The old generic-seeding notebook is even further from the official bracket. Consequently the visualization is properly called *approximate-slot*, never *official*.
-6. **Monte Carlo uncertainty:** 600 runs imply coarse title-probability steps of 1/600 ≈ 0.167 percentage points and noticeable sampling variability. For the archived Argentina frequency p=0.215, the approximate binomial standard error is sqrt(p(1-p)/600) ≈ 1.68 percentage points; this excludes model error. The Argentina–Spain difference in this run is much smaller than standalone sampling uncertainty.
-7. **Actual outcome:** FIFA records Spain beating Argentina 1–0 in the July 19, 2026 final. This one realized tournament is consistent with either team having a nonzero pre-tournament title chance; a single winner cannot establish the model's calibration. A serious accuracy evaluation needs match-by-match frozen probability predictions and observed results, ideally plus pre-tournament backtests on multiple tournaments. Those inputs were not preserved in this project.
+Two different simulations from June 2026 exist and should not be mixed.
 
-## Reproduction checks
+| | Runs | Bracket | Spain | Argentina |
+|---|---:|---|---:|---:|
+| `legacy/original_seeded_bracket.ipynb` | 1,000 | Generic seeding, not the World Cup's | 21.7% | 21.2% |
+| `world_cup_simulation.py` | 600 | Real slots, approximate third places | 19.3% | 21.5% |
 
-* `python world_cup_simulation.py --no-plots` (from the package root) reproduces all eight historical output CSVs in `outputs/`, including the 600-run title and stage tables.
-* `python -m unittest discover -s tests -v` runs probability, bracket-size, and regression tests.
-* Existing PNGs in `outputs/` come from the original June 2026 visual package and correspond to the same archived run; we visually inspected the champion ranking, heatmap, bracket and story graphics for contextual consistency. They are legacy illustrations, not freshly fitted predictions.
+Some early presentation slides quoted one while showing charts from the other.
 
-## External references
+## Checks
 
-* Historical match dataset: https://github.com/martj42/international_results
-* FIFA tournament format: https://gpcustomersupportfwc2026.tickets.fifa.com/hc/en-gb/articles/28784798873117-9-What-is-the-format-for-the-FIFA-World-Cup-2026-tournament
-* FIFA Round-of-32 match schedule: https://www.fifa.com/en/articles/view-the-fifa-world-cup-26-match-schedule
-* FIFA 2026 tournament results: https://www.fifa.com/en/tournaments/mens/worldcup/2026/articles/knockout-stage-match-schedule-bracket
+`python -m unittest discover -s tests` verifies, among other things, that
+
+- the archived data rebuilds the 48 published ratings to within 0.002 points;
+- the June script reproduces its archived 600-run table (to floating-point precision);
+- the new engine, given June's assumptions, agrees with that table within simulation error;
+- the group ranking and Annex C table, applied to the real 2026 group results, give the real round of 32.
+
+File hashes of the June originals are in [`SOURCE_MANIFEST.json`](SOURCE_MANIFEST.json).
+
+## References
+
+- [FIFA: 2026 format](https://gpcustomersupportfwc2026.tickets.fifa.com/hc/en-gb/articles/28784798873117-9-What-is-the-format-for-the-FIFA-World-Cup-2026-tournament) and [knockout results](https://www.fifa.com/en/tournaments/mens/worldcup/2026/articles/knockout-stage-match-schedule-bracket)
+- M. Dixon and S. Coles (1997), "Modelling association football scores and inefficiencies in the football betting market", *Applied Statistics* 46(2)

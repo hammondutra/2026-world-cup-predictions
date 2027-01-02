@@ -1,0 +1,10 @@
+Sample,Model,Matches,LogLoss,RPS
+"All internationals, 2018 to March 2026",Venue base rates,7961,1.0470,0.2265
+"All internationals, 2018 to March 2026",June 2026 formula,7961,0.8833,0.1719
+"All internationals, 2018 to March 2026",Poisson goals model,7961,0.8699,0.1697
+"World Cup group matches, 2010-2022",June 2026 formula,192,0.9788,0.2026
+"World Cup group matches, 2010-2022",Poisson goals model,192,0.9804,0.2028
+"World Cup group matches, 2010-2022",Venue base rates,192,1.0781,0.2418
+World Cup 2026 group matches,Venue base rates,72,1.0731,0.2225
+World Cup 2026 group matches,June 2026 formula,72,0.8967,0.1676
+World Cup 2026 group matches,Poisson goals model,72,0.9052,0.1658

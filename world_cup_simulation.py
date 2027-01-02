@@ -1,29 +1,17 @@
-"""
-World Cup 2026 historical Elo simulation (reproduced legacy 600-run method)
-Historical artifact consolidation for Hammon Dutra; original visual simulator retained with reproducibility fixes
+"""The original June 2026 simulator, kept so its published numbers can be replayed.
 
-Inputs:
-    optimized_elo_2026.csv with columns: Team, Pre_Tournament_Elo
+    python world_cup_simulation.py --no-plots    # 600 tournaments, seed 2026
 
-Outputs:
-    /mnt/data/wc26_outputs/
-        CSVs with projected standings, qualifiers, bracket, and probabilities
-        PNGs for group cards, third-place race, qualification probabilities,
-        stage heatmap, champion rankings, approximate-slot bracket, champion path
+Reads data/optimized_elo_2026.csv and writes tables and charts to outputs/.
 
-Important modeling note:
-    This script uses the published 2026 tournament structure:
-      - 12 groups of 4
-      - top 2 from each group qualify
-      - 8 best third-place teams qualify
-      - Round of 32 official match slots
-
-    FIFA's exact Annex C mapping gives a predetermined placement of third-place
-    teams for every possible combination. This script enforces the official
-    allowed third-place slots and uses deterministic backtracking to assign
-    the qualified third-place groups into those slots. For a polished video MVP,
-    this is vastly better than a fake seeded bracket. If you later obtain Annex C
-    as a table, replace resolve_third_place_slots() with a lookup.
+This is the baseline. The revised model is in wc2026/ and is run with
+run_forecast.py. Known problems here, all fixed there:
+  - match_probs() treats Elo's expected score as P(win | no draw), which
+    underrates favourites;
+  - groups are ranked by goal difference before head-to-head results;
+  - third-placed teams get any eligible slot, not the one in FIFA's Annex C;
+  - the hosts get no home advantage;
+  - 600 simulations are too few to separate the top teams.
 """
 
 from __future__ import annotations
