@@ -42,7 +42,7 @@ With 100,000 runs, the simulation error on a 20% chance is about ±0.25 points (
 |---|---:|---:|---:|---:|---:|
 | June (stopped at 50 iterations) | 27.1 | 30.8 | 27.4 | 37.6 | 0.13239 |
 | Converged | 28.0 | 28.5 | 21.3 | 32.6 | 0.13235 |
-| No tuning, every K = 30 | 30.0 | 30.0 | 30.0 | 30.0 | 0.13242 |
+| No tuning, every K = 30 | 30.0 | 30.0 | 30.0 | 30.0 | 0.13240 |
 
 The more useful lesson is in the last column. The minimum is so flat that tuning K barely matters, so the published ratings were kept.
 
